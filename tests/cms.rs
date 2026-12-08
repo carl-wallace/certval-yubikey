@@ -123,11 +123,11 @@ fn signs(
             .unwrap_or_else(|e| panic!("{name} {digest:?}: signing: {e}"))
             .content_info;
         let verified = software
-            .verify_signed_data(&ci, None, Some(cps), SignerPolicy::All)
+            .verify_signed_data(&ci, None, Some(cps), SignerPolicy::AllMustVerify)
             .unwrap_or_else(|e| panic!("{name} {digest:?}: verifying: {e}"));
         assert_eq!(verified.content, MESSAGE, "{name} {digest:?}");
         assert!(
-            matches!(verified.signers[0].vetting, Vetting::Validated(_)),
+            matches!(verified.verified_signers[0].vetting, Vetting::Validated(_)),
             "{name} {digest:?}: the signer's certificate was not validated"
         );
         println!("{name}: signed with {digest:?}, verified by software, certificate validated");

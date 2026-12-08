@@ -15,7 +15,7 @@ rust-version = "1.89"
 include = ["src/**/*.rs", "README.md", "CHANGELOG.md", "LICENSE-APACHE", "LICENSE-MIT"]
 
 [dependencies]
-certval-cms = "0.1.0-rc.2"
+certval-cms = "0.1.0-rc.3"
 # Upstream main at #685 (rsa 0.10.0). The published 0.9.0-rc.0 asks rsa 0.10 for a `sha2` feature
 # the 0.10.0 release no longer has, so it cannot be built beside certval-cms. Back to a crates.io
 # version once one with #685 is released; until then this crate cannot be published.
@@ -32,7 +32,7 @@ zeroize = "1.8.1"
 [dev-dependencies]
 # certval's software RSA, which verifies what the card signs. A dev-dependency, so the application,
 # not this crate, decides which algorithms certval's software offers.
-certval = { version = "0.2.0-rc.3", default-features = false, features = ["rsa"] }
+certval = { version = "0.2.0-rc.5", default-features = false, features = ["rsa"] }
 # Trust anchors and CA certificates for validating the card's certificates: the Purebred development
 # PKI, which issues the test cards' certificates.
 certval_stores_core = "0.1.0-rc.1"
