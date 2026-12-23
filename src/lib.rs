@@ -64,6 +64,7 @@ use certval_cms::{
     SigningCredential, SigningCredentialLookup, SigningCredentialSource,
 };
 use cms::enveloped_data::RecipientIdentifier;
+use const_oid::db::fips204::{ID_ML_DSA_44, ID_ML_DSA_65, ID_ML_DSA_87};
 use const_oid::db::rfc5912::{
     ECDSA_WITH_SHA_224, ECDSA_WITH_SHA_256, ECDSA_WITH_SHA_384, ECDSA_WITH_SHA_512,
     ID_EC_PUBLIC_KEY, ID_SHA_224, ID_SHA_256, ID_SHA_384, ID_SHA_512, RSA_ENCRYPTION, SECP_256_R_1,
@@ -301,6 +302,30 @@ impl SigningCredential for YubiKeyCredential {
         &self.key().certificate
     }
 
+    /// Pure ML-DSA: the card signs the message itself, which for a SignedData is the DER of the
+    /// signed attributes (RFC 9882), with no pre-hash.
+    fn sign_message(
+        &self,
+        _env: &CmsEnvironment,
+        alg: &AlgorithmIdentifierOwned,
+        message: &[u8],
+    ) -> Result<Vec<u8>> {
+        let key = self.key();
+        let expected = match key.algorithm {
+            AlgorithmId::MlDsa44 => ID_ML_DSA_44,
+            AlgorithmId::MlDsa65 => ID_ML_DSA_65,
+            AlgorithmId::MlDsa87 => ID_ML_DSA_87,
+            _ => return Err(Error::Unrecognized),
+        };
+        if alg.oid != expected {
+            return Err(Error::Unrecognized);
+        }
+        let signature = self.card.perform("sign", |yubikey| {
+            piv::sign_data(yubikey, message, key.algorithm, key.slot)
+        })?;
+        Ok(signature.to_vec())
+    }
+
     fn sign_digest(
         &self,
         _env: &CmsEnvironment,
@@ -424,6 +449,12 @@ struct RsaPublicKey<'a> {
 /// The card's algorithm for the key `spki` holds: RSA by the length of its modulus, EC by its
 /// named curve. `None` for any other key.
 fn key_algorithm(spki: &SubjectPublicKeyInfoOwned) -> Option<AlgorithmId> {
+    match spki.algorithm.oid {
+        ID_ML_DSA_44 => return Some(AlgorithmId::MlDsa44),
+        ID_ML_DSA_65 => return Some(AlgorithmId::MlDsa65),
+        ID_ML_DSA_87 => return Some(AlgorithmId::MlDsa87),
+        _ => {}
+    }
     if spki.algorithm.oid == RSA_ENCRYPTION {
         let key = RsaPublicKey::from_der(spki.subject_public_key.as_bytes()?).ok()?;
         return match key.modulus.as_bytes().len() {

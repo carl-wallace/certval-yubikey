@@ -40,3 +40,8 @@ certval_stores_pbdev = "1.0.0-rc.1"
 # The random number generator certval-cms's builders take.
 getrandom = { version = "0.4.1", features = ["sys_rng"] }
 rand_core = "0.10.1"
+
+# LOCAL EXPERIMENT, do not commit: the yubikey.rs fork's PQC algorithm ids, for ML-DSA on the YubiKey
+# Beta1. The upstream PR waits on Yubico's final ids.
+[patch."https://github.com/iqlusioninc/yubikey.rs.git"]
+yubikey = { path = "../yubikey.rs" }
