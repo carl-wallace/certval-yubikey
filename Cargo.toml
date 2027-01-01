@@ -16,10 +16,9 @@ include = ["src/**/*.rs", "README.md", "CHANGELOG.md", "LICENSE-APACHE", "LICENS
 
 [dependencies]
 certval-cms = "0.1.0-rc.3"
-# Upstream main at #685 (rsa 0.10.0). The published 0.9.0-rc.0 asks rsa 0.10 for a `sha2` feature
-# the 0.10.0 release no longer has, so it cannot be built beside certval-cms. Back to a crates.io
-# version once one with #685 is released; until then this crate cannot be published.
-yubikey = { git = "https://github.com/iqlusioninc/yubikey.rs.git", rev = "a661d953" }
+# The fork's PQC branch: ML-DSA and ML-KEM with the PIV algorithm ids of Yubico's beta, which are not
+# final. This branch is not merged until upstream yubikey.rs has the final ids.
+yubikey = { git = "https://github.com/carl-wallace/yubikey.rs.git", branch = "pqc-upstream" }
 
 cms = "=0.3.0-rc.2"
 const-oid = { version = "0.10.2", features = ["db"] }
@@ -40,8 +39,3 @@ certval_stores_pbdev = "1.0.0-rc.1"
 # The random number generator certval-cms's builders take.
 getrandom = { version = "0.4.1", features = ["sys_rng"] }
 rand_core = "0.10.1"
-
-# LOCAL EXPERIMENT, do not commit: the yubikey.rs fork's PQC algorithm ids, for ML-DSA on the YubiKey
-# Beta1. The upstream PR waits on Yubico's final ids.
-[patch."https://github.com/iqlusioninc/yubikey.rs.git"]
-yubikey = { path = "../yubikey.rs" }
